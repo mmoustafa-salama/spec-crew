@@ -95,3 +95,7 @@ npm run validate   # plugin and marketplace manifests
 ```
 
 The design and its reasons are in [`specs/001-spec-crew`](specs/001-spec-crew/spec.md).
+
+## License
+
+[MIT](LICENSE). The files in `.specify/` and `.claude/skills/` come from [Spec Kit](https://github.com/github/spec-kit), which is also MIT licensed, copyright GitHub, Inc.
