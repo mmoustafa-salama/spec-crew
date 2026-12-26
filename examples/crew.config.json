@@ -1,0 +1,42 @@
+{
+  "branchPrefix": "feat/",
+  "maxRounds": 3,
+  "prFooter": "🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "repos": {
+    "Backend": {
+      "base": "main",
+      "prUrl": "https://dev.azure.com/my-org/my-project/_git/Backend/pullrequestcreate?sourceRef={branch}&targetRef={base}",
+      "planPaths": ["docs/adr/**"],
+      "checks": [
+        { "name": "Build", "run": "dotnet build --configuration Release --nologo" },
+        { "name": "Unit tests", "run": "dotnet test tests/Unit --configuration Release --no-build --nologo" },
+        { "name": "Integration tests", "stage": "ship", "run": "dotnet test tests/Integration --configuration Release --nologo" }
+      ],
+      "reviews": [
+        { "role": "reviewer" },
+        { "role": "tester" },
+        { "role": "security", "when": ["**/Controllers/**", "**/Migrations/**", "**/*.sql"] }
+      ],
+      "notes": ["Integration tests need Docker running."]
+    },
+    "Frontend": {
+      "base": "main",
+      "after": ["Backend"],
+      "prUrl": "https://dev.azure.com/my-org/my-project/_git/Frontend/pullrequestcreate?sourceRef={branch}&targetRef={base}",
+      "planPaths": ["docs/adr/**"],
+      "setup": ["ln -s \"$CREW_MAIN/node_modules\" node_modules"],
+      "checks": [
+        { "name": "Lint", "run": "npm run lint" },
+        { "name": "Unit tests", "run": "npm test" },
+        { "name": "Production build", "run": "npm run build" },
+        { "name": "End to end", "stage": "ship", "run": "E2E_PORT=4$CREW_FEATURE npm run e2e" }
+      ],
+      "reviews": [
+        { "role": "reviewer" },
+        { "role": "tester" },
+        { "role": "security", "when": ["src/**/auth/**", "src/**/*guard*"] }
+      ],
+      "notes": ["node_modules is a link to the shared checkout. If package.json changes, replace it with a real npm ci in this worktree."]
+    }
+  }
+}

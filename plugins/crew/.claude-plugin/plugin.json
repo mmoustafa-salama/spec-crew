@@ -1,0 +1,6 @@
+{
+  "name": "crew",
+  "version": "0.1.0",
+  "description": "A team of agents that takes a Spec Kit feature from idea to pull request. People approve the spec, the plan and the merge; hooks enforce it.",
+  "author": { "name": "mmoustafa-salama" }
+}

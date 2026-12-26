@@ -1,0 +1,8 @@
+{
+  "name": "spec-crew",
+  "owner": { "name": "mmoustafa-salama" },
+  "description": "Spec Kit delivery with a team of agents",
+  "plugins": [
+    { "name": "crew", "source": "./plugins/crew", "description": "Role agents, approval gates and a small CLI around Spec Kit" }
+  ]
+}
