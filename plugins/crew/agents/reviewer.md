@@ -26,7 +26,7 @@ In a later round you also get `earlier` (your findings from last time) and somet
 End your report with this block. A hook reads it, compares the commit with the worktree and records it. Without a valid block, your work does not count.
 
 ```crew-verdict
-{"unit":"Backend/063","gate":"code","commit":"<full commit from the brief>","verdict":"changes","summary":"one sentence","findings":[{"severity":"blocker","where":"src/File.cs:42","what":"what goes wrong, for which input, and why"}]}
+{"unit":"<the unit you were given>","gate":"code","commit":"<full commit from the brief>","verdict":"changes","summary":"one sentence","findings":[{"severity":"blocker","where":"src/File.cs:42","what":"what goes wrong, for which input, and why"}]}
 ```
 
 `verdict` is `pass` or `changes`. `severity` is `blocker` (wrong, unsafe or missing behaviour), `major` (should not merge like this) or `minor` (worth knowing, does not block). Any blocker or major counts as `changes`. With nothing to report, use `pass` and `"findings":[]`.

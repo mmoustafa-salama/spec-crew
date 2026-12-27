@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { CrewError, git, readJson, sha, tryGit, withLock, writeFileAtomic, writeJson } from './util.mjs';
+import { CrewError, git, numberOf, readJson, sha, tryGit, withLock, writeFileAtomic, writeJson } from './util.mjs';
 
 /** The documents each human approval covers. Research is included because plans keep decisions there. */
 const PLAN_FILES = ['plan.md', 'research.md', 'data-model.md', 'tasks.md'];
@@ -114,7 +114,7 @@ export function tickTasks(dir, ids) {
 function commitState(worktree, dir, what) {
   const file = path.relative(worktree, stateFile(dir));
   git(worktree, 'add', '--', file);
-  return tryGit(worktree, 'commit', '-q', '-m', `docs(${path.basename(dir).slice(0, 3)}): ${what}`, '--only', '--', file) !== null;
+  return tryGit(worktree, 'commit', '-q', '-m', `docs(${numberOf(path.basename(dir))}): ${what}`, '--only', '--', file) !== null;
 }
 
 export function deferTask(worktree, dir, id, reason) {

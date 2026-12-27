@@ -49,6 +49,8 @@ The owner describes a feature. The team writes the spec and plan, builds, tests 
 - A check that fails for a reason outside the code can be run again on the same commit. The pull request says how often it failed.
 - A task that needs a person or a live environment can be deferred by the owner with a reason, which the pull request shows.
 - A feature that already has a worktree can be adopted. The shared checkout cannot.
+- The config can be committed inside a single repository. Its worktrees are made next to it, and a worktree's own copy of the config never counts: the main checkout's does.
+- Spec Kit's skills or its older commands are both found, and features numbered by time work like numbered ones.
 - With a broken config, the crew's agents are refused and other sessions carry on.
 
 ## Requirements

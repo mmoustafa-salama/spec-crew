@@ -5,7 +5,7 @@ import { inside, matchesAny, real } from './util.mjs';
 import { listUnits, unitAt } from './units.mjs';
 import { gateStatus } from './spec.mjs';
 import { gitCall, parseCommands, writeTargets } from './shell.mjs';
-import { isCrewSession } from './sessions.mjs';
+import { isCrewSession, sessionsDir } from './sessions.mjs';
 
 const READ_ONLY = ['critic', 'reviewer', 'tester', 'security'];
 const deny = (reason) => ({ deny: `spec-crew: ${reason}` });
@@ -15,7 +15,7 @@ export const roleOf = (event) => (event.agent_type?.startsWith('crew:') ? event.
 /** Files only the tool itself may write: approvals, evidence and unit markers. */
 function isProtected(p, root, units) {
   return /\/specs\/[^/]+\/crew\.json$/.test(p) || /\/crew\/(unit|evidence)\.json$/.test(p)
-    || inside(p, path.join(root, '.crew')) || units.some((u) => inside(p, path.join(u.gitDir, 'crew')));
+    || inside(p, path.join(root, '.crew')) || inside(p, sessionsDir(root)) || units.some((u) => inside(p, path.join(u.gitDir, 'crew')));
 }
 
 const inShared = (config, p) => Object.values(config.repos).some((r) => inside(p, real(r.path)));
@@ -25,7 +25,7 @@ export function checkWrite(ctx, file) {
   const { config, units, role } = ctx;
   const p = real(file);
   if (isProtected(p, config.root, units)) return deny(`${path.basename(p)} is written by the tool only. Approvals come from the owner typing /crew:approve; evidence comes from checks and reviewers.`);
-  if (ctx.crew && p === path.join(config.root, CONFIG_NAME)) return deny(`${CONFIG_NAME} sets the gates, so the crew may not change it. Tell the owner what you would change.`);
+  if (ctx.crew && path.basename(p) === CONFIG_NAME && (inside(p, config.root) || units.some((u) => inside(p, u.worktree)))) return deny(`${CONFIG_NAME} sets the gates, so the crew may not change it. Tell the owner what you would change.`);
   const unit = units.find((u) => inside(p, u.worktree));
 
   if (!unit) {
@@ -80,8 +80,8 @@ function checkCommand(ctx, cmd, cwd) {
   const line = w.join(' ');
   const call = gitCall(w);
   if (call) return checkGit(ctx, call, call.dir ? path.resolve(cwd, call.dir) : cwd);
-  if ((name === 'az' && /\brepos (pr (create|update|set-vote|reviewer|policy)|policy|ref|import|update|delete)\b/.test(line)) || (name === 'gh' && /\bpr (create|merge|review|edit|close|ready)\b/.test(line))
-    || (['curl', 'az', 'gh', 'http', 'wget'].includes(name) && /pullrequests?|\/pulls\/|\/merge\b/i.test(line) && /(-X|--method|--http-method|-d|--data|--body|--in-file)\b/.test(line))) {
+  if ((name === 'az' && /\brepos (pr (create|update|set-vote|reviewer|policy)|policy|ref|import|update|delete)\b/.test(line)) || (name === 'gh' && /\bpr (create|merge|review|edit|close|ready)\b/.test(line)) || (name === 'glab' && /\bmr (create|merge|approve|update|close)\b/.test(line))
+    || (['curl', 'az', 'gh', 'glab', 'http', 'wget'].includes(name) && /pullrequests?|\/pulls\/|merge_requests|\/merge\b/i.test(line) && /(-X|--method|--http-method|-d|--data|--body|--in-file)\b/.test(line))) {
     return deny('pull requests are opened, approved and merged by the owner');
   }
   if (name === 'crew' && ctx.role) {
@@ -119,7 +119,7 @@ export function decide(event) {
     const line = cmd.words.join(' ');
     if (program === 'claude' && /crew:approve/.test(command)) return deny('only the owner approves, by typing /crew:approve in their own session');
     if (program === 'hook.mjs' || (/^(node|deno|bun)$/.test(program) && /\bcrew\/hooks\/hook\.mjs\b/.test(line))) return deny('only Claude Code itself sends events to the hooks');
-    if (/^(node|python[\d.]*|perl|ruby|deno|bun)$/.test(program) && /\bcrew\.json|crew\/(evidence|unit)\b|\.crew\/|recordApproval|updateEvidence/.test(line)) return deny('approvals and evidence are written by the tool only');
+    if (/^(node|python[\d.]*|perl|ruby|deno|bun)$/.test(program) && /\bcrew\.json|crew\/(evidence|unit|sessions)\b|\.crew\/|recordApproval|updateEvidence/.test(line)) return deny('approvals and evidence are written by the tool only');
     if (cmd.words[0] === 'cd' && cmd.words[1]) { here = path.resolve(here, cmd.words[1].replace(/^~(?=\/|$)/, process.env.HOME ?? '~')); continue; }
     const call = gitCall(cmd.words);
     const at = call?.dir ? path.resolve(here, call.dir) : here;

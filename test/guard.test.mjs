@@ -61,7 +61,7 @@ describe('once the plan is approved', () => {
   });
   test('the crew cannot push, merge or skip hooks, however it is written', () => {
     for (const c of ['git push', 'cd Api-008 && git push origin HEAD:dev', 'git -C Api-008 -c a=b push', 'GIT_X=1 git push', 'bash -c "git push -f"', 'true; (git push)', 'x=$(git push)',
-      'git -C Api-008 commit --no-verify -m x', 'git commit -nm x', 'git -c core.hooksPath=/dev/null commit -m x', 'git switch dev', 'git checkout dev', 'az repos pr update --id 1 --status completed', 'az repos pr create -t x', 'gh pr merge 4',
+      'git -C Api-008 commit --no-verify -m x', 'git commit -nm x', 'git -c core.hooksPath=/dev/null commit -m x', 'git switch dev', 'git checkout dev', 'az repos pr update --id 1 --status completed', 'az repos pr create -t x', 'gh pr merge 4', 'glab mr merge 4',
       'curl -X PATCH https://dev.azure.com/o/_apis/git/repositories/r/pullrequests/1 -d x', 'git worktree remove Api-008', 'git branch -D dev', 'timeout 60 git push', 'echo x | xargs -n 1 git push origin', 'git checkout -b src', 'git -C Api pull']) assert.ok(w.bash(c, 'builder'), c);
   });
   test('each role runs only its own crew commands', () => {

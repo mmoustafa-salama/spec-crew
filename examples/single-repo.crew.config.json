@@ -1,0 +1,19 @@
+{
+  "repos": {
+    "app": {
+      "path": ".",
+      "base": "main",
+      "prUrl": "https://github.com/my-org/my-app/compare/{base}...{branch}?expand=1",
+      "checks": [
+        { "name": "Lint", "run": "npm run lint" },
+        { "name": "Unit tests", "run": "npm test" },
+        { "name": "End to end", "stage": "ship", "run": "npm run e2e" }
+      ],
+      "reviews": [
+        { "role": "reviewer" },
+        { "role": "tester" },
+        { "role": "security", "when": ["src/auth/**", "migrations/**"] }
+      ]
+    }
+  }
+}

@@ -1,15 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { CrewError, readJson, real } from './util.mjs';
+import { CrewError, mainCheckout, readJson, real } from './util.mjs';
 
 export const CONFIG_NAME = 'crew.config.json';
 export const REVIEW_ROLES = ['reviewer', 'tester', 'security'];
 
-/** Walks up from a path to the workspace that holds crew.config.json. Null when there is none. */
+/**
+ * Walks up from a path to the workspace that holds crew.config.json. Null when there is none.
+ * The file may sit in the folder that holds the repositories, or be committed in a repository itself.
+ * A worktree then carries its own copy, which a branch could change: the main checkout's is the one that counts.
+ */
 export function findRoot(from) {
   let dir = real(from);
   for (;;) {
-    if (fs.existsSync(path.join(dir, CONFIG_NAME))) return dir;
+    const main = mainCheckout(dir);
+    const found = main ? findRoot(main) : fs.existsSync(path.join(dir, CONFIG_NAME)) ? dir : null;
+    if (found) return found;
     const up = path.dirname(dir);
     if (up === dir) return null;
     dir = up;

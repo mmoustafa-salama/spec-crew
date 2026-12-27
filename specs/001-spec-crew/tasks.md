@@ -37,7 +37,14 @@
 - [X] T024 Guard: owner-only deferral, shared checkouts, Monitor, and commands wrongly refused or let through in `lib/guard.mjs` and `lib/shell.mjs`
 - [X] T025 Example settings: a port per feature for the end-to-end tests
 
-## Phase 6: Next version
+## Phase 6: Other code bases
+
+- [X] T026 A single repository with the config committed inside it: worktrees next to it, gates read from the main checkout, in `lib/config.mjs`, `lib/units.mjs` and `lib/sessions.mjs`
+- [X] T027 Spec Kit variants: older command files, features numbered by time, real scripts run on a `feat/` branch
+- [X] T028 Pull request links for GitHub and GitLab, and their command-line tools in the guard
+- [X] T029 Tests for these layouts in `test/layouts.test.mjs`, the whole suite on Linux with Node 22, install from GitHub
+
+## Phase 7: Next version
 
 - [ ] T018 Units in repositories without Spec Kit, such as documentation and infrastructure, that follow another unit's spec
 - [ ] T019 Bring pull request comments and pipeline failures back to the builder

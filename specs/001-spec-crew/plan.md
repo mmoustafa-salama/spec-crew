@@ -26,6 +26,7 @@
 | 10 | The plan's hash includes the spec | A plan approved for another spec proves nothing | Asking the owner to remember it |
 | 11 | A disputed finding is answered with `crew answer` and judged again by the same role | Without it an unchanged commit keeps its old verdict and the unit never moves | Letting the lead overrule a reviewer |
 | 12 | A unit counts as merged when merging its commit into the base would add nothing | It holds for merge commits, squash and rebase, and needs no call to the server | Commit ancestry alone |
+| 13 | From a worktree, the config of its main checkout is used | A branch could otherwise weaken its own gates by editing its copy | Reading the nearest config file |
 
 ## Constitution Check
 

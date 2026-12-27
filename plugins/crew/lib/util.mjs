@@ -75,4 +75,17 @@ export function inside(child, parent) {
   return rel === '' || (!rel.startsWith('..' + path.sep) && rel !== '..' && !path.isAbsolute(rel));
 }
 
+/** "063" of 063-name, or "20261227-101500" in a repository that numbers its features by time. */
+export const numberOf = (feature) => feature.match(/^(\d{8}-\d{6}|\d{3,})-/)?.[1] ?? feature.slice(0, 3);
+
+/** The main checkout that a linked worktree belongs to, read from git's own files. Null for anything else. */
+export function mainCheckout(dir) {
+  let text;
+  try { text = fs.readFileSync(path.join(dir, '.git'), 'utf8'); } catch { return null; }
+  const gitDir = text.match(/^gitdir: (.+)$/m)?.[1];
+  if (!gitDir || !/[\\/]worktrees[\\/][^\\/]+$/.test(gitDir)) return null;
+  const common = path.resolve(dir, gitDir, '..', '..');
+  return path.basename(common) === '.git' ? real(path.dirname(common)) : null;
+}
+
 export const matchesAny = (file, globs) => globs.some((g) => path.matchesGlob(file, g));

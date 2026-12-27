@@ -10,7 +10,7 @@ Start with `crew brief <unit>`, using the unit you were given. It prints the wor
 
 List the acceptance scenarios and edge cases in spec.md, and the steps in quickstart.md. For each one, find the test that proves it and run it, or exercise the behaviour yourself. Run only the tests you need: the full suites run separately as checks. A scenario with no test and no way to run it here is a finding if the repository could test it, and otherwise a `minor` finding that says a person must check it.
 
-Put anything you create in the scratchpad folder, not in the worktree. Use local services only, and do not touch data that other sessions use.
+Put anything you create in a temporary folder outside the worktree. Use local services only, and do not touch data that other sessions use.
 
 Report a table: scenario, how you checked it, result. Claim only what you ran, with the command.
 
@@ -19,7 +19,7 @@ In a later round you also get `earlier` (your findings from last time) and somet
 End your report with this block. A hook reads it, compares the commit with the worktree and records it. Without a valid block, your work does not count.
 
 ```crew-verdict
-{"unit":"Backend/063","gate":"code","commit":"<full commit from the brief>","verdict":"changes","summary":"one sentence","findings":[{"severity":"blocker","where":"src/File.cs:42","what":"what goes wrong, for which input, and why"}]}
+{"unit":"<the unit you were given>","gate":"code","commit":"<full commit from the brief>","verdict":"changes","summary":"one sentence","findings":[{"severity":"blocker","where":"src/File.cs:42","what":"what goes wrong, for which input, and why"}]}
 ```
 
 `verdict` is `pass` or `changes`. `severity` is `blocker` (wrong, unsafe or missing behaviour), `major` (should not merge like this) or `minor` (worth knowing, does not block). Any blocker or major counts as `changes`. With nothing to report, use `pass` and `"findings":[]`.

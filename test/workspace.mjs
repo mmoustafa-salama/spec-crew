@@ -24,6 +24,11 @@ export function workspace({ repos = {}, ...rest } = {}) {
   const base = { base: 'dev', checks: [{ name: 'unit', run: 'test ! -e src/broken.js' }, { name: 'slow', run: 'true', stage: 'ship' }], prUrl: 'https://host/pr?s={branch}&t={base}' };
   write(path.join(root, 'crew.config.json'), JSON.stringify({ repos: { Api: { ...base, ...repos.Api }, Web: { ...base, after: ['Api'], ...repos.Web } }, ...rest }));
 
+  return tools(root);
+}
+
+/** The crew's commands and hook events, run in `root`. `top` is the temporary folder to remove afterwards. */
+export function tools(root, top = root) {
   const w = {
     root,
     crew: (...args) => { const r = spawnSync(path.join(plugin, 'bin/crew'), args, { cwd: root, env, encoding: 'utf8' }); return { ok: r.status === 0, out: r.stdout + r.stderr }; },
@@ -39,7 +44,7 @@ export function workspace({ repos = {}, ...rest } = {}) {
     bash: (command, role, extra) => w.tool('Bash', { command }, { ...(role && { agent_type: `crew:${role}`, agent_id: 'a1' }), ...extra }),
     type: (line) => { const [, name, args] = line.match(/^\/(\S+)\s*(.*)$/); return w.hook({ hook_event_name: 'UserPromptExpansion', expansion_type: 'slash_command', command_name: name, command_args: args, command_source: 'plugin', prompt: line }); },
     stop: (role, v, extra) => w.hook({ hook_event_name: 'SubagentStop', agent_type: `crew:${role}`, stop_hook_active: false, last_assistant_message: v && `Report.\n\n\`\`\`crew-verdict\n${JSON.stringify(v)}\n\`\`\``, ...extra }),
-    clean: () => fs.rmSync(root, { recursive: true, force: true }),
+    clean: () => fs.rmSync(top, { recursive: true, force: true }),
   };
   return w;
 }

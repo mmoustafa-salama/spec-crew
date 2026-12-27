@@ -42,7 +42,10 @@ export function ship(config, unit, units, { dryRun = false } = {}) {
   const repo = config.repos[unit.repo];
   const { title, body } = describe(config, unit);
   const file = path.join(unit.gitDir, 'crew', 'pull-request.md');
-  const url = repo.prUrl?.replaceAll('{branch}', encodeURIComponent(unit.branch)).replaceAll('{base}', encodeURIComponent(unit.base)) ?? null;
+  // In the path of a link a slash stays as it is, which GitHub needs; after the "?" it is encoded, which Azure DevOps expects.
+  const fill = (part, enc) => part.replaceAll('{branch}', enc(unit.branch)).replaceAll('{base}', enc(unit.base));
+  const [before, ...after] = (repo.prUrl ?? '').split('?');
+  const url = repo.prUrl ? [fill(before, (s) => encodeURIComponent(s).replaceAll('%2F', '/')), ...after.map((p) => fill(p, encodeURIComponent))].join('?') : null;
   if (!dryRun) {
     writeFileAtomic(file, `${title}\n\n${body}`);
     git(unit.worktree, 'push', '-q', repo.remote, `${s.commit}:refs/heads/${unit.branch}`);

@@ -43,6 +43,15 @@ function steps(config, ref) {
   return chosen.map((u) => ({ unit: u, ...nextStep(config, u, units) }));
 }
 
+/** Where Spec Kit's instructions for Claude are. Newer releases install skills, older ones commands. */
+function speckitFiles(...checkouts) {
+  for (const d of checkouts) {
+    if (fs.existsSync(path.join(d, '.claude/skills/speckit-specify'))) return { dir: path.join(d, '.claude/skills'), layout: 'a folder per skill: speckit-plan/SKILL.md' };
+    if (fs.existsSync(path.join(d, '.claude/commands/speckit.specify.md'))) return { dir: path.join(d, '.claude/commands'), layout: 'a file per command: speckit-plan is speckit.plan.md' };
+  }
+  return null;
+}
+
 const WHO = { human: 'YOU', nobody: '-', cli: 'crew', lead: 'lead' };
 
 const commands = {
@@ -81,18 +90,19 @@ const commands = {
     const u = oneUnit(units, args[0] ?? here(units));
     const repo = config.repos[u.repo];
     const s = nextStep(config, u, units);
-    const skills = [u.worktree, repo.path].map((d) => path.join(d, '.claude', 'skills')).find((d) => fs.existsSync(path.join(d, 'speckit-specify')));
+    const kit = speckitFiles(u.worktree, repo.path);
     const exists = (f) => (fs.existsSync(f) ? f : null);
     console.log(JSON.stringify({
       unit: u.key, feature: u.feature, worktree: u.worktree, featureDir: u.dir, branch: u.branch, base: u.baseRef, commit: head(u),
       uncommitted: dirtyFiles(u),
       next: s,
       speckit: {
-        skills: skills ?? 'not found: follow .specify/templates',
-        env: `SPECIFY_FEATURE_DIRECTORY=specs/${u.feature} SPECIFY_FEATURE_NO_PERSIST=1`,
+        skills: kit?.dir ?? 'not found: follow .specify/templates',
+        ...(kit && { layout: kit.layout }),
+        env: `SPECIFY_FEATURE=${u.feature} SPECIFY_FEATURE_DIRECTORY=specs/${u.feature} SPECIFY_FEATURE_NO_PERSIST=1`,
         scripts: 'run them with "bash", from the worktree, with the env above in front',
       },
-      read: [path.join(u.worktree, '.specify/memory/constitution.md'), path.join(u.worktree, 'CLAUDE.md')].map(exists).filter(Boolean),
+      read: ['.specify/memory/constitution.md', 'CLAUDE.md', 'AGENTS.md'].map((f) => exists(path.join(u.worktree, f))).filter(Boolean),
       hashes: { spec: gateHash(u.dir, 'spec'), plan: gateHash(u.dir, 'plan') },
       approvals: { spec: gateStatus(u.dir, 'spec'), plan: gateStatus(u.dir, 'plan') },
       sameFeature: units.filter((x) => x.number === u.number && x.key !== u.key).map((x) => ({ unit: x.key, featureDir: x.dir, comesFirst: repo.after.includes(x.repo) })),
@@ -148,7 +158,9 @@ const commands = {
       if (!tryGit(r.path, 'rev-parse', '--git-dir')) { line(false, `${r.name}: ${r.path} is not a git repository`); continue; }
       line(!!tryGit(r.path, 'rev-parse', '-q', '--verify', `${r.remote}/${r.base}`), `${r.name}: ${r.remote}/${r.base} exists`);
       line(tryGit(r.path, 'cat-file', '-e', `${r.remote}/${r.base}:.specify/memory/constitution.md`) !== null, `${r.name}: Spec Kit and a constitution are on ${r.base}`);
-      line(fs.existsSync(path.join(r.path, '.claude/skills/speckit-specify')), `${r.name}: Spec Kit skills for Claude are installed`);
+      line(!/\[PRINCIPLE_1_NAME\]/.test(tryGit(r.path, 'show', `${r.remote}/${r.base}:.specify/memory/constitution.md`) ?? ''), `${r.name}: the constitution is filled in, not the empty template`);
+      line(!!speckitFiles(r.path), `${r.name}: Spec Kit's skills or commands for Claude are installed (.claude/skills or .claude/commands)`);
+      line(!!tryGit(r.path, 'config', 'user.name'), `${r.name}: git knows your name (user.name), which approvals record`);
     }
     console.log(`${listUnits(config).length} unit(s) in progress`);
     if (bad) process.exitCode = 1;
