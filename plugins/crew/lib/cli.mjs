@@ -22,6 +22,7 @@ const HELP = `crew: Spec Kit features, delivered by a team of agents
   crew answer <unit> --reason ..           leave the work as it is and tell the reviewer why
   crew check <unit> [--stage phase|ship] [--only <name>]
   crew ship <unit> [--dry-run]             push the branch once every gate is green
+  crew ui [--port 4795] [--no-open]        a page on this computer to read specs, plans and findings
   crew doctor                              check this workspace
 
 A unit is one feature in one repository, such as Backend/063.
@@ -30,7 +31,7 @@ There is no approve command here: the owner types /crew:approve in Claude Code.`
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
   options: { json: { type: 'boolean' }, fetch: { type: 'boolean' }, 'no-fetch': { type: 'boolean' }, 'dry-run': { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
-    repo: { type: 'string' }, from: { type: 'string' }, adopt: { type: 'string' }, reason: { type: 'string' }, stage: { type: 'string' }, only: { type: 'string' } },
+    repo: { type: 'string' }, from: { type: 'string' }, adopt: { type: 'string' }, reason: { type: 'string' }, stage: { type: 'string' }, only: { type: 'string' }, port: { type: 'string' }, 'no-open': { type: 'boolean' } },
 });
 const [command, ...args] = positionals;
 const here = (units) => unitAt(units, process.cwd())?.key;
@@ -147,6 +148,13 @@ const commands = {
     tryGit(target.worktree, 'fetch', '-q', config.repos[target.repo].remote);
     const r = ship(config, target, units, { dryRun: opt['dry-run'] });
     console.log(`${opt['dry-run'] ? 'Dry run, nothing pushed.' : 'Pushed.'}\n\nOpen the pull request: ${r.url ?? '(no prUrl in the config)'}\n${opt['dry-run'] ? '' : `Text saved in: ${r.file}\n`}\nTitle: ${r.title}\n\n${r.body}`);
+  },
+  async ui() {
+    const config = requireConfig();
+    const port = Number(opt.port ?? 4795);
+    if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new CrewError('--port must be a number from 1024 to 65535');
+    const { startUi } = await import('./ui/server.mjs');
+    await startUi({ root: config.root, port, open: !opt['no-open'] });
   },
   doctor() {
     const config = requireConfig();

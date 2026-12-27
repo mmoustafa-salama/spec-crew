@@ -67,6 +67,8 @@ describe('once the plan is approved', () => {
   test('each role runs only its own crew commands', () => {
     assert.match(w.bash('crew task defer Api/008 T001 --reason hard', 'builder'), /the owner decides/);
     assert.match(w.bash('crew ship Api/008', 'builder'), /leads the crew/);
+    assert.match(w.bash('crew ui --no-open', 'builder'), /leads the crew/);
+    assert.equal(w.bash('crew ui --no-open'), null);
     assert.match(w.bash('crew task done Api/008 T001', 'architect'), /only the builder/);
     assert.match(w.bash('crew answer Api/008 --reason x', 'reviewer'), /wrote the work/);
     assert.match(w.bash('rm -rf Api/.git/worktrees/Api-008/crew', 'builder'), /tool only/);

@@ -10,7 +10,7 @@
 
 **Decisions (owner, 2026-12-26)**:
 
-- It is a Claude Code plugin with a small command-line tool. There is no server.
+- It is a Claude Code plugin with a small command-line tool. There is no server. (Changed on 2026-12-27 by [002](../002-review-page/spec.md): an optional, read-only page on this computer.)
 - It can be reused: what is specific to a project lives in one config file.
 - The owner approves the spec, the plan and the merge. Agents do the rest.
 - The state of the work lives in the spec files. There is no copy in Azure Boards.
@@ -70,7 +70,7 @@ The owner describes a feature. The team writes the spec and plan, builds, tests 
 - Units in repositories without Spec Kit (such as documentation, infrastructure or a website)
 - Opening pull requests from the tool, following their comments, or watching the pipeline
 - Several builders at once in one unit
-- Hosts other than Azure DevOps, Azure Boards, unattended runs and a web page
+- Hosts other than Azure DevOps, Azure Boards, unattended runs and a web page (the web page came later, with [002](../002-review-page/spec.md))
 
 ## Success Criteria
 

@@ -85,7 +85,7 @@ function checkCommand(ctx, cmd, cwd) {
     return deny('pull requests are opened, approved and merged by the owner');
   }
   if (name === 'crew' && ctx.role) {
-    if (['ship', 'start'].includes(w[1])) return deny(`"crew ${w[1]}" is for the session that leads the crew`);
+    if (['ship', 'start', 'ui'].includes(w[1])) return deny(`"crew ${w[1]}" is for the session that leads the crew`);
     if (w[1] === 'task' && w[2] === 'defer') return deny('the owner decides which tasks wait. Report the task and the reason; the lead asks.');
     if (w[1] === 'task' && ctx.role !== 'builder') return deny('only the builder ticks tasks');
     if (w[1] === 'answer' && READ_ONLY.includes(ctx.role)) return deny('findings are answered by the agent that wrote the work');

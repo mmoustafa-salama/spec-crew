@@ -24,8 +24,20 @@ Work that a critic, a reviewer or a check turns down goes back to the agent that
 | `/crew:go [unit]` | Carries on from wherever things are, in this session or a new one. Naming a unit that is stuck in review gives it more rounds |
 | `/crew:approve spec\|plan [unit]` | Records your approval, then carries on |
 | `/crew:status` | Shows every feature in every repository, with what waits for you first |
+| `/crew:ui` | Opens the review page in your browser: the same board, with the documents, findings and checks to read |
 
 A *unit* is one feature in one repository, such as `Backend/063`. The same number in two repositories is the same feature.
+
+## The review page
+
+A spec, a plan or three rounds of review are long to read in a terminal. `/crew:ui` (or `crew ui` in a terminal, in the workspace) starts a page on this computer and opens it in your browser:
+
+- **The board** puts what waits for you first, each with the command to type and a Copy button.
+- **A feature's page** shows the documents as you will approve them, the tasks, every round of the critic's and reviewers' findings with the writer's answers, the checks with their logs, and the pull request text.
+
+The page only reads. You still approve by typing `/crew:approve` in Claude Code, so the gates are exactly as strong with the page as without it, and nothing depends on it running.
+
+Only this computer can reach it: it listens on `127.0.0.1`, and the link printed at the start carries an access token that the browser swaps for a cookie. It follows the files, so a change shows within a few seconds; **Refresh** also runs `git fetch`, which is how a merged pull request shows up. Stop it with Ctrl+C. `--port` picks another port than 4795, and `--no-open` leaves the browser alone.
 
 ## Set up a workspace
 
@@ -103,7 +115,7 @@ npm test           # real git repositories and the real hook process, no Claude
 npm run validate   # plugin and marketplace manifests
 ```
 
-The design and its reasons are in [`specs/001-spec-crew`](specs/001-spec-crew/spec.md).
+The design and its reasons are in [`specs/001-spec-crew`](specs/001-spec-crew/spec.md), and those of the review page in [`specs/002-review-page`](specs/002-review-page/spec.md).
 
 ## License
 
